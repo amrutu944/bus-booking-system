@@ -1,0 +1,36 @@
+{
+  "name": "bus-booking-system",
+  "version": "1.0.0",
+  "description": "Bus Booking System API (RedBus-style) - Node.js machine test submission",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:sync": "node src/utils/syncDb.js",
+    "db:seed": "node src/utils/seed.js",
+    "es:reindex": "node src/utils/reindexEs.js"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "^8.14.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-validator": "^7.1.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "mysql2": "^3.11.0",
+    "node-cron": "^3.0.3",
+    "passport": "^0.7.0",
+    "passport-facebook": "^3.0.0",
+    "passport-google-oauth20": "^2.0.0",
+    "redis": "^4.7.0",
+    "sequelize": "^6.37.3",
+    "sqlite3": "^6.0.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

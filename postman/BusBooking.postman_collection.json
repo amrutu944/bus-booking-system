@@ -1,0 +1,356 @@
+{
+  "info": {
+    "name": "Bus Booking System API",
+    "description": "RedBus-style bus booking API - Bitcot Node.js machine test submission",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "{{baseUrl}}" }],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup (rider)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/signup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Rider\",\n  \"email\": \"rider@example.com\",\n  \"password\": \"User@123\",\n  \"phone\": \"9999999999\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (rider)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 200) { const data = pm.response.json(); pm.environment.set('userToken', data.token); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rider@example.com\",\n  \"password\": \"User@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login (admin)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 200) { const data = pm.response.json(); pm.environment.set('adminToken', data.token); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@bitcot.com\",\n  \"password\": \"Admin@123\"\n}" }
+          }
+        },
+        {
+          "name": "Get current user (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Google OAuth - start (open in browser)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/google" }
+        },
+        {
+          "name": "Facebook OAuth - start (open in browser)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/facebook" }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Routes & Stops",
+      "item": [
+        {
+          "name": "Create Route (with initial stops)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 201) { const data = pm.response.json(); pm.environment.set('routeId', data.id); if (data.stops && data.stops[1]) pm.environment.set('afterStopId', data.stops[1].id); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/admin/routes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"Bengaluru\",\n  \"destination\": \"Chennai\",\n  \"distance_km\": 350,\n  \"stops\": [\n    { \"name\": \"Bengaluru (Majestic)\", \"arrival_offset_min\": 0 },\n    { \"name\": \"Vellore\", \"arrival_offset_min\": 180 },\n    { \"name\": \"Chennai (Koyambedu)\", \"arrival_offset_min\": 360 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Routes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/routes"
+          }
+        },
+        {
+          "name": "Add Intermediate Stop (dynamic)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Krishnagiri\",\n  \"afterStopId\": {{afterStopId}},\n  \"arrival_offset_min\": 210\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Buses",
+      "item": [
+        {
+          "name": "Create Bus (with seat layout)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 201) { const data = pm.response.json(); pm.environment.set('busId', data.id); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/admin/buses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bus_number\": \"KA-01-AB-1234\",\n  \"operator_name\": \"Bitcot Travels\",\n  \"bus_type\": \"ac_seater\",\n  \"seat_layout\": { \"decks\": 1, \"rows\": 10, \"cols\": 5, \"aisleAfterCol\": 2, \"seatType\": \"seater\" },\n  \"amenities\": [\"wifi\", \"charging\", \"water_bottle\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Buses",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/buses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Schedules & Trips",
+      "item": [
+        {
+          "name": "Create Schedule",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 201) { const data = pm.response.json(); pm.environment.set('scheduleId', data.id); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/admin/schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bus_id\": {{busId}},\n  \"route_id\": {{routeId}},\n  \"departure_time\": \"08:00:00\",\n  \"arrival_time\": \"14:00:00\",\n  \"days_of_week\": [\"SUN\",\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\",\"SAT\"],\n  \"base_fare\": 799.00\n}"
+            }
+          }
+        },
+        {
+          "name": "List Schedules",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/schedules"
+          }
+        },
+        {
+          "name": "Generate Trips for Schedule",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 201) { const data = pm.response.json(); if (data.trips && data.trips[0]) pm.environment.set('tripId', data.trips[0].id); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/admin/schedules/{{scheduleId}}/generate-trips",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_date\": \"2026-08-06\",\n  \"end_date\": \"2026-08-13\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Trip",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/trips/{{tripId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search Trips",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/search/trips?source=Bengaluru&destination=Chennai&date=2026-08-06"
+          }
+        },
+        {
+          "name": "Get Trip Seat Map",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) { const data = pm.response.json(); const avail = data.seatMap.filter(s => s.status === 'available'); if (avail[0]) pm.environment.set('seatId1', avail[0].seatId); if (avail[1]) pm.environment.set('seatId2', avail[1].seatId); }"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/search/trips/{{tripId}}/seat-map"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Lock Seats",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/lock-seats",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": {{tripId}},\n  \"seatIds\": [{{seatId1}}, {{seatId2}}]\n}"
+            }
+          }
+        },
+        {
+          "name": "Release Seats",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/release-seats",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": {{tripId}},\n  \"seatIds\": [{{seatId1}}, {{seatId2}}]\n}"
+            }
+          }
+        },
+        {
+          "name": "Confirm Booking",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 201) { const data = pm.response.json(); pm.environment.set('bookingId', data.id); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/confirm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": {{tripId}},\n  \"seatIds\": [{{seatId1}}, {{seatId2}}],\n  \"passengers\": [\n    { \"name\": \"John Doe\", \"age\": 29, \"gender\": \"male\" },\n    { \"name\": \"Jane Doe\", \"age\": 27, \"gender\": \"female\" }\n  ],\n  \"boardingStopId\": null,\n  \"droppingStopId\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/bookings/my"
+          }
+        },
+        {
+          "name": "Get Booking by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Cancel Booking (refund)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel"
+          }
+        },
+        {
+          "name": "Double-Booking Test (send same seat via 2 requests)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/lock-seats",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": {{tripId}},\n  \"seatIds\": [{{seatId1}}]\n}"
+            },
+            "description": "Run this twice back-to-back (or via Postman Runner with 2 iterations / different users) to demonstrate the second request receives a 409 Seat Unavailable response."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }
+      ]
+    }
+  ]
+}
